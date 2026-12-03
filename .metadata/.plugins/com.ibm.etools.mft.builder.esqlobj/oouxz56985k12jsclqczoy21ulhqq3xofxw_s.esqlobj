@@ -1,0 +1,15 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		DECLARE reqMobile CHARACTER COALESCE(InputRoot.JSON.Data.mobile, '26771234567');
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data.session = '12a66b9503e3fb41cfc9ccf7b9d94f8d';
+		SET OutputRoot.JSON.Data.userId = '417471701';
+		SET OutputRoot.JSON.Data.mobile = reqMobile;
+		SET OutputRoot.JSON.Data.locale = 'en';
+		SET OutputRoot.JSON.Data.levelId = 1;
+		SET OutputRoot.JSON.Data.kyc.id = 2;
+		SET OutputRoot.JSON.Data.kyc.name = 'Second level';
+		SET OutputRoot.JSON.Data.kyc.is_first = TRUE;
+		SET OutputRoot.JSON.Data.locked = 0;
+		RETURN TRUE;
+	END;

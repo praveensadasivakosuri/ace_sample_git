@@ -1,0 +1,10 @@
+CREATE COMPUTE MODULE P2pTransferApp_SaveRequest
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET Environment.Variables.IncomingHeaders = InputRoot.HTTPInputHeader;
+		SET Environment.Variables.TransferReq = InputRoot.JSON.Data;
+		SET OutputRoot.HTTPInputHeader = InputRoot.HTTPInputHeader;
+		SET OutputRoot.JSON.Data.mobile = InputRoot.JSON.Data.mobile;
+		RETURN TRUE;
+	END;
+END MODULE;

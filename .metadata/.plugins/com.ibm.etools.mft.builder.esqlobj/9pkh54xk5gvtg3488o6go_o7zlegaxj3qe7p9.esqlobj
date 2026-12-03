@@ -1,0 +1,21 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		SET Environment.Variables.Session = InputRoot.JSON.Data.session;
+		DECLARE respSession CHARACTER InputRoot.JSON.Data.session;
+		DECLARE normMobile CHARACTER Environment.Variables.NormalizedMobile;
+		
+		IF respSession IS NOT NULL AND normMobile <> '' THEN
+		    -- Explicit interval qualifier added to satisfy ESQL syntax rules
+		    DECLARE epochInterval INTERVAL (CURRENT_TIMESTAMP - TIMESTAMP '1970-01-01 00:00:00') DAY TO SECOND;
+		    
+		    DECLARE nowEpoch INTEGER CAST(EXTRACT(DAY FROM epochInterval) * 86400 + EXTRACT(HOUR FROM epochInterval) * 3600 + EXTRACT(MINUTE FROM epochInterval) * 60 + EXTRACT(SECOND FROM epochInterval) AS INTEGER);
+		    
+		    -- Store session and timestamp in the shared cache structure
+		    SET sessionCache.WalletSessions.{normMobile}.session = respSession;
+		    SET sessionCache.WalletSessions.{normMobile}.epoch = nowEpoch;
+		END IF;
+		
+		RETURN TRUE;
+	END;

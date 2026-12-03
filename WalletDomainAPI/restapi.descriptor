@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:restapiDescriptor xmlns="http://com.ibm.etools.mft.descriptor.base" xmlns:ns2="http://com.ibm.etools.mft.descriptor.restapi" definitionType="openapi_3" definitionFile="openapi.json" implementation="gen/WalletDomainAPI.msgflow" https="false" definitionWithExtRef="false" faultFormat="JSON">
+    <ns2:operations>
+        <ns2:operation name="AuthApp" implementation="AuthApp.subflow"/>
+        <ns2:operation name="AtmLookup" implementation="AtmLookup.subflow"/>
+        <ns2:operation name="GetPortmoneApp" implementation="GetPortmoneApp.subflow"/>
+        <ns2:operation name="GetBalanceApp" implementation="GetBalanceApp.subflow"/>
+        <ns2:operation name="P2pTransferApp" implementation="P2pTransferApp.subflow"/>
+        <ns2:operation name="GetTransactionInfo" implementation="GetTransactionInfo.subflow"/>
+    </ns2:operations>
+    <ns2:errorHandlers/>
+    <ns2:validations>
+        <ns2:validation type="INPUT" allowUnexpectedBody="true" onlyValidate2xx="false"/>
+    </ns2:validations>
+</ns2:restapiDescriptor>

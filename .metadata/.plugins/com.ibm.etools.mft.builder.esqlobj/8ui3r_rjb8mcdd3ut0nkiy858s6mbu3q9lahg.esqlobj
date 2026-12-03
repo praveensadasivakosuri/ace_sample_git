@@ -1,0 +1,11 @@
+CREATE COMPUTE MODULE AuthApp_PreCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE normMobile CHARACTER NormalizeMSISDN(InputRoot.JSON.Data.mobile);
+		SET Environment.Variables.NormalizedMobile = normMobile;
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/auth';
+		CALL ForwardStandardHeaders(InputRoot.HTTPInputHeader, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.JSON.Data.mobile = normMobile;
+		RETURN TRUE;
+	END;
+END MODULE;

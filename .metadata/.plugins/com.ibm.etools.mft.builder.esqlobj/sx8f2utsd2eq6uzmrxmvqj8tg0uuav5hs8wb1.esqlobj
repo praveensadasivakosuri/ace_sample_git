@@ -1,0 +1,16 @@
+CREATE COMPUTE MODULE GetPortmoneApp_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		DECLARE wRef REFERENCE TO InputRoot.JSON.Data.wallets[1];
+		WHILE LASTMOVE(wRef) DO
+			IF wRef.isMain = TRUE AND wRef.isActive = TRUE THEN
+				SET Environment.Variables.SelectedPortmoneId = wRef.portmoneId;
+				SET OutputRoot.JSON.Data.selectedPortmoneId = wRef.portmoneId;
+			END IF;
+			MOVE wRef NEXTSIBLING REPEAT NAME;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;

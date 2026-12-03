@@ -1,0 +1,11 @@
+CREATE COMPUTE MODULE GetTransactionInfo_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		IF InputRoot.JSON.Data.amount IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.amountMajor = FromMinorUnits(CAST(InputRoot.JSON.Data.amount AS INTEGER));
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;

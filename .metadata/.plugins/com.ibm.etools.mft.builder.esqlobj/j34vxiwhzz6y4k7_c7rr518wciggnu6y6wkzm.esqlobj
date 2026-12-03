@@ -1,0 +1,16 @@
+CREATE FUNCTION NormalizeMSISDN(IN rawMobile CHARACTER) RETURNS CHARACTER
+BEGIN
+	IF rawMobile IS NULL THEN
+		RETURN '';
+	END IF;
+	DECLARE cleaned CHARACTER TRIM(rawMobile);
+	SET cleaned = REPLACE(cleaned, '+', '');
+	SET cleaned = REPLACE(cleaned, ' ', '');
+	SET cleaned = REPLACE(cleaned, '-', '');
+	IF STARTSWITH(cleaned, '0') AND LENGTH(cleaned) = 9 THEN
+		SET cleaned = '267' || SUBSTRING(cleaned FROM 2);
+	ELSEIF LENGTH(cleaned) = 8 THEN
+		SET cleaned = '267' || cleaned;
+	END IF;
+	RETURN cleaned;
+END;

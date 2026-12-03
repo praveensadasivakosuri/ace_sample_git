@@ -1,0 +1,9 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		IF InputRoot.JSON.Data.currentBalance IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.currentBalanceMajor = FromMinorUnits(CAST(InputRoot.JSON.Data.currentBalance AS INTEGER));
+		END IF;
+		RETURN TRUE;
+	END;

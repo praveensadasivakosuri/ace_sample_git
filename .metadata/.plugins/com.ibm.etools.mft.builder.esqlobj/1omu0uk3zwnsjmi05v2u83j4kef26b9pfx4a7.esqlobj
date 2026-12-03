@@ -1,0 +1,8 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/banking/atm/lookup';
+		CALL ForwardStandardHeaders(InputRoot.HTTPInputHeader, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.HTTPRequestHeader."API-KEY" = WalletApiKey;
+		SET OutputRoot.JSON.Data.mobile = NormalizeMSISDN(InputRoot.JSON.Data.mobile);
+		RETURN TRUE;
+	END;

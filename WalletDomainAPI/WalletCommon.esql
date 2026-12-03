@@ -1,0 +1,44 @@
+CREATE FUNCTION NormalizeMSISDN(IN rawMobile CHARACTER) RETURNS CHARACTER
+BEGIN
+	IF rawMobile IS NULL THEN
+		RETURN '';
+	END IF;
+	DECLARE cleaned CHARACTER TRIM(rawMobile);
+	SET cleaned = REPLACE(cleaned, '+', '');
+	SET cleaned = REPLACE(cleaned, ' ', '');
+	SET cleaned = REPLACE(cleaned, '-', '');
+	IF STARTSWITH(cleaned, '0') AND LENGTH(cleaned) = 9 THEN
+		SET cleaned = '267' || SUBSTRING(cleaned FROM 2);
+	ELSEIF LENGTH(cleaned) = 8 THEN
+		SET cleaned = '267' || cleaned;
+	END IF;
+	RETURN cleaned;
+END;
+
+CREATE FUNCTION ToMinorUnits(IN majorAmount DECIMAL) RETURNS INTEGER
+BEGIN
+	IF majorAmount IS NULL THEN
+		RETURN 0;
+	END IF;
+	RETURN CAST(ROUND(majorAmount * 100, 0) AS INTEGER);
+END;
+
+CREATE FUNCTION FromMinorUnits(IN minorAmount INTEGER) RETURNS DECIMAL
+BEGIN
+	IF minorAmount IS NULL THEN
+		RETURN 0.00;
+	END IF;
+	RETURN CAST(minorAmount AS DECIMAL) / 100.0;
+END;
+
+CREATE PROCEDURE ForwardStandardHeaders(IN inHeaders REFERENCE, IN outHeaders REFERENCE)
+BEGIN
+	SET outHeaders."Content-Type" = 'application/json';
+	SET outHeaders."Accept" = 'application/json';
+	IF inHeaders."Authorization" IS NOT NULL THEN
+		SET outHeaders."Authorization" = inHeaders."Authorization";
+	END IF;
+	IF inHeaders."X-Correlation-Id" IS NOT NULL THEN
+		SET outHeaders."X-Correlation-Id" = inHeaders."X-Correlation-Id";
+	END IF;
+END;

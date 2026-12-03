@@ -1,0 +1,16 @@
+CREATE COMPUTE MODULE AuthApp_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		SET Environment.Variables.Session = InputRoot.JSON.Data.session;
+		DECLARE respSession CHARACTER InputRoot.JSON.Data.session;
+		DECLARE normMobile CHARACTER Environment.Variables.NormalizedMobile;
+		IF respSession IS NOT NULL AND normMobile <> '' THEN
+			DECLARE sessionCache CACHE 'WalletSessionCache';
+			DECLARE nowEpoch INTEGER CAST((CURRENT_TIMESTAMP - TIMESTAMP '1970-01-01 00:00:00') SECOND AS INTEGER);
+			CALL sessionCache.put(normMobile, respSession || '|' || CAST(nowEpoch AS CHARACTER));
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;

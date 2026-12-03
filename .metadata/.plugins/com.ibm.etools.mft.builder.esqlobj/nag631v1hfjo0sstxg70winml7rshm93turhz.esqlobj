@@ -1,0 +1,11 @@
+CREATE PROCEDURE ForwardStandardHeaders(IN inHeaders REFERENCE, IN outHeaders REFERENCE)
+BEGIN
+	SET outHeaders."Content-Type" = 'application/json';
+	SET outHeaders."Accept" = 'application/json';
+	IF inHeaders."Authorization" IS NOT NULL THEN
+		SET outHeaders."Authorization" = inHeaders."Authorization";
+	END IF;
+	IF inHeaders."X-Correlation-Id" IS NOT NULL THEN
+		SET outHeaders."X-Correlation-Id" = inHeaders."X-Correlation-Id";
+	END IF;
+END;

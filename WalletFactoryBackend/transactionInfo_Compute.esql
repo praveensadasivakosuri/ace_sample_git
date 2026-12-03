@@ -1,0 +1,18 @@
+CREATE COMPUTE MODULE transactionInfo_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE apiKey CHARACTER InputRoot.HTTPInputHeader."API-KEY";
+		DECLARE txnId CHARACTER COALESCE(InputRoot.JSON.Data.id, '525566410867');
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		IF apiKey IS NULL OR apiKey = '' THEN
+			SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 401;
+			SET OutputRoot.JSON.Data.error = 'Missing API-KEY header';
+			RETURN TRUE;
+		END IF;
+		SET OutputRoot.JSON.Data.id = txnId;
+		SET OutputRoot.JSON.Data.amount = 10050;
+		SET OutputRoot.JSON.Data.currency = 'BWP';
+		SET OutputRoot.JSON.Data.status = 'success';
+		RETURN TRUE;
+	END;
+END MODULE;

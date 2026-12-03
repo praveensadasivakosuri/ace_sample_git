@@ -1,0 +1,17 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		DECLARE reqSession CHARACTER InputRoot.JSON.Data.session;
+		DECLARE reqAmount INTEGER InputRoot.JSON.Data.amount;
+		DECLARE reqPayer CHARACTER InputRoot.JSON.Data.portmoneIdPayer;
+		DECLARE reqPayee CHARACTER InputRoot.JSON.Data.payee;
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		IF reqSession IS NULL OR reqAmount IS NULL OR reqPayer IS NULL OR reqPayee IS NULL THEN
+			SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+			SET OutputRoot.JSON.Data.success = FALSE;
+			RETURN TRUE;
+		END IF;
+		SET OutputRoot.JSON.Data.success = TRUE;
+		SET OutputRoot.JSON.Data.operationId = '525566410867';
+		SET OutputRoot.JSON.Data.smsId = NULL;
+		RETURN TRUE;
+	END;

@@ -1,0 +1,21 @@
+CREATE COMPUTE MODULE atmLookup_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE apiKey CHARACTER InputRoot.HTTPInputHeader."API-KEY";
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		IF apiKey IS NULL OR apiKey = '' THEN
+			SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 401;
+			SET OutputRoot.JSON.Data.status = 'error';
+			SET OutputRoot.JSON.Data.message = 'Missing API-KEY header';
+			RETURN TRUE;
+		END IF;
+		SET OutputRoot.JSON.Data.status = 'success';
+		SET OutputRoot.JSON.Data.customerFirstName = 'John';
+		SET OutputRoot.JSON.Data.customerLastName = 'Doe';
+		SET OutputRoot.JSON.Data.walletNumber = '12345678';
+		SET OutputRoot.JSON.Data.currentBalance = 150000;
+		SET OutputRoot.JSON.Data.currency = 'BWP';
+		SET OutputRoot.JSON.Data.walletStatus = 'Active';
+		RETURN TRUE;
+	END;
+END MODULE;

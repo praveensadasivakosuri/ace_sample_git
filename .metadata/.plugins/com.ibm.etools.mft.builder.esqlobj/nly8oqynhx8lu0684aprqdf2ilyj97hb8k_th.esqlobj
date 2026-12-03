@@ -1,0 +1,10 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		DECLARE activeSession CHARACTER COALESCE(Environment.Variables.IncomingBody.session, Environment.Variables.Session);
+		DECLARE activePortmoneId CHARACTER COALESCE(Environment.Variables.IncomingBody.portmoneId, Environment.Variables.SelectedPortmoneId);
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/get-balance';
+		CALL ForwardStandardHeaders(Environment.Variables.IncomingHeaders, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.JSON.Data.session = activeSession;
+		SET OutputRoot.JSON.Data.portmoneId = activePortmoneId;
+		RETURN TRUE;
+	END;

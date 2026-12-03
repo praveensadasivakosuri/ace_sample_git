@@ -1,0 +1,30 @@
+--DECLARE WalletBaseUrl EXTERNAL CHARACTER 'http://localhost:7800';
+
+CREATE COMPUTE MODULE GetPortmoneApp_PreCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE activeSession CHARACTER COALESCE(InputRoot.JSON.Data.session, Environment.Variables.Session);
+		SET Environment.Variables.Session = activeSession;
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/get-portmone';
+		CALL ForwardStandardHeaders(InputRoot.HTTPInputHeader, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.JSON.Data.session = activeSession;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GetPortmoneApp_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		DECLARE wRef REFERENCE TO InputRoot.JSON.Data.wallets[1];
+		WHILE LASTMOVE(wRef) DO
+			IF wRef.isMain = TRUE AND wRef.isActive = TRUE THEN
+				SET Environment.Variables.SelectedPortmoneId = wRef.portmoneId;
+				SET OutputRoot.JSON.Data.selectedPortmoneId = wRef.portmoneId;
+			END IF;
+			MOVE wRef NEXTSIBLING REPEAT NAME;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;

@@ -1,0 +1,11 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data.success = Environment.Variables.TransferResult.success;
+		SET OutputRoot.JSON.Data.operationId = Environment.Variables.TransferResult.operationId;
+		SET OutputRoot.JSON.Data.smsId = Environment.Variables.TransferResult.smsId;
+		SET OutputRoot.JSON.Data.updatedBalance = InputRoot.JSON.Data.balance;
+		SET OutputRoot.JSON.Data.updatedBalanceMajor = FromMinorUnits(CAST(InputRoot.JSON.Data.balance AS INTEGER));
+		SET OutputRoot.JSON.Data.currency = InputRoot.JSON.Data.currency;
+		RETURN TRUE;
+	END;

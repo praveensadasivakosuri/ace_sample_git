@@ -1,0 +1,21 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		SET Environment.Variables.Session = InputRoot.JSON.Data.session;
+		DECLARE respSession CHARACTER InputRoot.JSON.Data.session;
+		DECLARE normMobile CHARACTER Environment.Variables.NormalizedMobile;
+		IF respSession IS NOT NULL AND normMobile <> '' THEN
+		    -- Use a shared row variable as an in-memory cache container
+		    DECLARE sessionCache SHARED ROW;
+		    
+		    -- Calculate current epoch seconds safely using interval arithmetic
+		    DECLARE epochInterval INTERVAL (CURRENT_TIMESTAMP - TIMESTAMP '1970-01-01 00:00:00');
+		    DECLARE nowEpoch INTEGER CAST(epochInterval SECOND AS INTEGER);
+		    
+		    -- Store session and timestamp in the shared cache structure
+		    SET sessionCache.WalletSessions.{normMobile}.session = respSession;
+		    SET sessionCache.WalletSessions.{normMobile}.epoch = nowEpoch;
+		END IF;
+		RETURN TRUE;
+	END;

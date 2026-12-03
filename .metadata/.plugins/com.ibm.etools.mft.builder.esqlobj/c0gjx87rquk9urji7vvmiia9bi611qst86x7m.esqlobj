@@ -1,0 +1,17 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		DECLARE reqSession CHARACTER InputRoot.JSON.Data.session;
+		DECLARE reqPortmoneId CHARACTER InputRoot.JSON.Data.portmoneId;
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		IF reqSession IS NULL OR reqPortmoneId IS NULL THEN
+			SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+			SET OutputRoot.JSON.Data.error = 'session and portmoneId are required';
+			RETURN TRUE;
+		END IF;
+		SET OutputRoot.JSON.Data.balance = 25075;
+		SET OutputRoot.JSON.Data.currency = 'BWP';
+		SET OutputRoot.JSON.Data.bonuses.sumForRegister = 0;
+		SET OutputRoot.JSON.Data.bonuses.sumForInvite = 0;
+		SET OutputRoot.JSON.Data.bonuses.total = 0;
+		RETURN TRUE;
+	END;

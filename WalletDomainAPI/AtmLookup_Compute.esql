@@ -1,0 +1,28 @@
+DECLARE WalletBaseUrl EXTERNAL CHARACTER 'http://localhost:7801';
+DECLARE WalletApiKey EXTERNAL CHARACTER '47f589034b11efbb351099bb657dbe32';
+
+CREATE COMPUTE MODULE AtmLookup_PreCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/banking/atm/lookup';
+		CALL ForwardStandardHeaders(InputRoot.HTTPInputHeader, OutputRoot.HTTPRequestHeader);
+		
+		-- Explicitly map the API-KEY from the incoming client request to the outgoing HTTPRequest header
+		SET OutputRoot.HTTPRequestHeader."API-KEY" = InputRoot.HTTPInputHeader."Api-Key";
+		
+		SET OutputRoot.JSON.Data.mobile = NormalizeMSISDN(InputRoot.JSON.Data.mobile);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE AtmLookup_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		IF InputRoot.JSON.Data.currentBalance IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.currentBalanceMajor = FromMinorUnits(CAST(InputRoot.JSON.Data.currentBalance AS INTEGER));
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;

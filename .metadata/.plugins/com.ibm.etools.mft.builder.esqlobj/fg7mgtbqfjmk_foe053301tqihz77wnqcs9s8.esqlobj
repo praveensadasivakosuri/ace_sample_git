@@ -1,0 +1,8 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		SET Environment.Variables.IncomingHeaders = InputRoot.HTTPInputHeader;
+		SET Environment.Variables.IncomingBody = InputRoot.JSON.Data;
+		SET OutputRoot.HTTPInputHeader = InputRoot.HTTPInputHeader;
+		SET OutputRoot.JSON.Data.mobile = InputRoot.JSON.Data.mobile;
+		RETURN TRUE;
+	END;

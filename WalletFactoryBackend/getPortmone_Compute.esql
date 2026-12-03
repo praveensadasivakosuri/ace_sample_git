@@ -1,0 +1,21 @@
+CREATE COMPUTE MODULE getPortmone_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE reqSession CHARACTER InputRoot.JSON.Data.session;
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		IF reqSession IS NULL OR reqSession = '' THEN
+			SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+			SET OutputRoot.JSON.Data.error = 'session is required';
+			RETURN TRUE;
+		END IF;
+		SET OutputRoot.JSON.Data.wallets[1].portmoneId = '948f62c1-0b3c-4fe0-8f37-4591b90d3062';
+		SET OutputRoot.JSON.Data.wallets[1].sort = 1;
+		SET OutputRoot.JSON.Data.wallets[1].isMain = TRUE;
+		SET OutputRoot.JSON.Data.wallets[1].isActive = TRUE;
+		SET OutputRoot.JSON.Data.wallets[1].paymentModelResponse[1].typeModel = 'ewallet';
+		SET OutputRoot.JSON.Data.wallets[1].paymentModelResponse[1].name = 'John Doe';
+		SET OutputRoot.JSON.Data.wallets[1].paymentModelResponse[1].number = '0721116896917245';
+		SET OutputRoot.JSON.Data.wallets[1].paymentModelResponse[1].currency = 'BWP';
+		RETURN TRUE;
+	END;
+END MODULE;

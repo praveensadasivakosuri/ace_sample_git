@@ -1,0 +1,37 @@
+DECLARE WalletBaseUrl EXTERNAL CHARACTER 'http://localhost:7800';
+
+CREATE COMPUTE MODULE GetBalanceApp_SaveRequest
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET Environment.Variables.IncomingHeaders = InputRoot.HTTPInputHeader;
+		SET Environment.Variables.IncomingBody = InputRoot.JSON.Data;
+		SET OutputRoot.HTTPInputHeader = InputRoot.HTTPInputHeader;
+		SET OutputRoot.JSON.Data.mobile = InputRoot.JSON.Data.mobile;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GetBalanceApp_PreCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE activeSession CHARACTER COALESCE(Environment.Variables.IncomingBody.session, Environment.Variables.Session);
+		DECLARE activePortmoneId CHARACTER COALESCE(Environment.Variables.IncomingBody.portmoneId, Environment.Variables.SelectedPortmoneId);
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/get-balance';
+		CALL ForwardStandardHeaders(Environment.Variables.IncomingHeaders, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.JSON.Data.session = activeSession;
+		SET OutputRoot.JSON.Data.portmoneId = activePortmoneId;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GetBalanceApp_PostCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.HTTPResponseHeader."Content-Type" = 'application/json';
+		SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+		IF InputRoot.JSON.Data.balance IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.balanceMajor = FromMinorUnits(CAST(InputRoot.JSON.Data.balance AS INTEGER));
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;

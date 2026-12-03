@@ -1,0 +1,29 @@
+CREATE COMPUTE MODULE P2pTransferApp_PreCompute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE req REFERENCE TO Environment.Variables.TransferReq;
+		DECLARE activeSession CHARACTER COALESCE(req.session, Environment.Variables.Session);
+		DECLARE payerWalletId CHARACTER COALESCE(req.portmoneIdPayer, Environment.Variables.SelectedPortmoneId);
+
+		SET Environment.Variables.ActiveSession = activeSession;
+		SET Environment.Variables.PayerWalletId = payerWalletId;
+
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/p2p-transfer';
+		CALL ForwardStandardHeaders(Environment.Variables.IncomingHeaders, OutputRoot.HTTPRequestHeader);
+
+		SET OutputRoot.JSON.Data.session = activeSession;
+		SET OutputRoot.JSON.Data.amount = ToMinorUnits(CAST(req.amount AS DECIMAL));
+		SET OutputRoot.JSON.Data.currency = COALESCE(req.currency, 'BWP');
+		SET OutputRoot.JSON.Data.description = COALESCE(req.description, '');
+		SET OutputRoot.JSON.Data.portmoneIdPayer = payerWalletId;
+		SET OutputRoot.JSON.Data.payee = NormalizeMSISDN(req.payee);
+
+		CREATE FIELD OutputRoot.JSON.Data.fieldsOther IDENTITY (JSON.Array)fieldsOther;
+		CREATE FIELD OutputRoot.JSON.Data.fieldsApp IDENTITY (JSON.Array)fieldsApp;
+
+		IF req.receipt IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.receipt = req.receipt;
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;

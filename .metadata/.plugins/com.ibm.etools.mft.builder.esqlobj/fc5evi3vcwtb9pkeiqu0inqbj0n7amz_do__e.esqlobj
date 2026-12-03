@@ -1,0 +1,13 @@
+/*EATE FUNCTION Main() RETURNS BOOLE*/
+	BEGIN
+		IF InputRoot.JSON.Data.success IS NULL OR InputRoot.JSON.Data.success <> TRUE THEN
+			THROW USER EXCEPTION MESSAGE 2951 VALUES ('P2P Transfer failed downstream');
+		END IF;
+		SET Environment.Variables.TransferResult = InputRoot.JSON.Data;
+
+		SET OutputLocalEnvironment.Destination.HTTP.RequestURL = WalletBaseUrl || '/api/mobile-app/get-balance';
+		CALL ForwardStandardHeaders(Environment.Variables.IncomingHeaders, OutputRoot.HTTPRequestHeader);
+		SET OutputRoot.JSON.Data.session = Environment.Variables.ActiveSession;
+		SET OutputRoot.JSON.Data.portmoneId = Environment.Variables.PayerWalletId;
+		RETURN TRUE;
+	END;
